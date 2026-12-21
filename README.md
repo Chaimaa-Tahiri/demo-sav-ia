@@ -33,4 +33,4 @@ Une seule page HTML, CSS et JavaScript, sans dépendance ni serveur. Elle s'adap
 
 ---
 
-Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autre démo : [cadrage de cas d'usage IA](https://chaimaaatahiri1-123.github.io/demo-cadrage-ia/)
+Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autres démos : [cadrage de cas d'usage IA](https://chaimaaatahiri1-123.github.io/demo-cadrage-ia/) · [Smart Compta](https://chaimaaatahiri1-123.github.io/demo-compta-ia/)
