@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo SAV augmenté par l'IA</title>
+<meta name="claude:search" content="Démonstrateur interactif d'un service client augmenté par l'IA. On choisit un e-mail client ou on en écrit un, il traverse six étapes (lecture, nettoyage, classement, extraction JSON, brouillon, validation humaine) puis devient un ticket dans un tableau de suivi. Page bleu marine et blanche avec boîte de réception, chaîne d'étapes et tableau type tableur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#16213a,#e8edf6);--soft:light-dark(#4a5568,#a9b4c7);
+ --panel:light-dark(#f2f5fa,#18223a);--line:light-dark(#d9e0ea,#2a3654);
+ --navy:light-dark(#16213a,#0a1020);--blue:light-dark(#2f5d94,#8fb6ec);
+ --ok:light-dark(#1f7a44,#8fdcaa);--okbg:light-dark(#dff1e5,#173a27);
+ --hi:light-dark(#b42318,#ff9b8f);--hibg:light-dark(#fde4e1,#4a1d19);
+ --md:light-dark(#8a5a12,#f1c37a);--mdbg:light-dark(#fcefd9,#3a2d14);
+ --lo:light-dark(#2f5d94,#8fb6ec);--lobg:light-dark(#e6eef9,#1b2b48);
+ --acc:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 20px}
+header p{margin:4px 0 0;color:#c6d3ea;max-width:72ch;font-size:15px}
+.who{font-size:14px;color:#9fb7dd;margin:0 0 6px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+main{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;padding:24px max(5vw,16px);max-width:1340px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.inbox{display:grid;gap:8px}
+.mail{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.mail:hover{border-color:var(--line)}
+.mail.sel{border-color:var(--blue)}
+.mail.done{opacity:.55}
+.mail .from{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.mail .subj{font-weight:700;font-size:15px}
+.mail .tick{color:var(--ok);font-weight:700}
+details{margin-top:12px;background:var(--panel);border-radius:10px;padding:10px 12px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+label.f{display:block;font-size:14px;font-weight:600;margin:8px 0 4px}
+input.t,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+button.act{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.act.ghost{background:transparent;color:var(--blue)}
+button.act.okb{background:var(--ok);border-color:var(--ok)}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+@media(max-width:560px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st{background:var(--panel);border-radius:8px;padding:8px;font-size:13px;border-top:4px solid var(--line);transition:border-color .3s,background .3s}
+.st b{display:block;font-size:14px}
+.st.run{border-top-color:var(--acc)}
+.st.ok{border-top-color:var(--blue)}
+.st.hum{background:var(--okbg)}
+.st.hum.ok{border-top-color:var(--ok)}
+.out{background:var(--panel);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.out h3{margin:0 0 6px;font-size:15px}
+.out p{margin:0;font-size:15px;white-space:pre-wrap}
+pre{margin:0;font-size:14px;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px}
+.Haute{background:var(--hibg);color:var(--hi)}.Moyenne{background:var(--mdbg);color:var(--md)}.Basse{background:var(--lobg);color:var(--lo)}
+.empty{color:var(--soft);font-size:15px;background:var(--panel);border-radius:10px;padding:18px}
+.sheet{padding:8px max(5vw,16px) 30px;max-width:1340px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px}
+.k .n{font-size:28px;font-weight:800;color:#9cc3f0;line-height:1.1}
+.k .l{font-size:13px;color:#d6e0f0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:light-dark(#e8f0e9,#173a27);color:var(--ink);text-align:left;padding:8px 10px;font-weight:700;border-bottom:2px solid var(--ok);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.c{font-size:13px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:16px max(5vw,16px) 28px;font-size:14px;color:var(--soft)}
+footer p{margin:0 0 6px;max-width:90ch}
+@media(prefers-reduced-motion:reduce){.st{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="who">Démonstrateur · Chaimaa Tahiri · Consultante stratégie &amp; déploiement IA</p>
+  <h1>Un service client augmenté par l'IA</h1>
+  <p>Choisissez un e-mail client : il traverse les 6 étapes de mon scénario, puis c'est à vous de valider la réponse. L'IA prépare, l'humain décide.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Boîte de réception</h2>
+    <div class="inbox" id="inbox"></div>
+    <details id="own">
+      <summary>Écrire votre propre e-mail de test</summary>
+      <label class="f" for="ownSubj">Objet</label>
+      <input class="t" id="ownSubj" value="Remboursement de ma commande">
+      <label class="f" for="ownBody">Message</label>
+      <textarea id="ownBody" rows="4">Bonjour, j'ai renvoyé le colis de la commande n° 48213 il y a deux semaines et je n'ai toujours pas été remboursée. Pouvez-vous vérifier ? Merci</textarea>
+      <div class="bar"><button class="act" id="ownGo">Traiter cet e-mail</button></div>
+    </details>
+    <p class="note">E-mails d'exemple d'une marque e-commerce fictive.</p>
+  </section>
+
+  <section>
+    <h2>Traitement</h2>
+    <div class="steps" id="steps"></div>
+    <div id="work"><p class="empty">Sélectionnez un e-mail à gauche pour lancer le traitement.</p></div>
+  </section>
+</main>
+
+<section class="sheet">
+  <h2>Suivi des tickets</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Expéditeur</th><th>Objet</th><th>Catégorie (IA)</th><th>Priorité</th><th>Commande</th><th>Statut</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="bar"><button class="act ghost" id="reset">Réinitialiser la démo</button></div>
+</section>
+
+<footer>
+  <p><b>Ce qui est simulé :</b> dans cette démo, le classement et le brouillon sont produits par des règles et des modèles de réponse, pour fonctionner sans connexion. Dans mon scénario réel, construit avec Make, la lecture se fait dans Outlook, le classement et le brouillon sont produits par un modèle d'IA, et le suivi se fait dans Google Sheets.</p>
+  <p>Aucune réponse n'est envoyée sans relecture humaine. Rien n'est réellement envoyé depuis cette page.</p>
+</footer>
+
+<script>
+{
+const MAILS=[
+ {id:'m1',from:'Sophie M.',addr:'sophie.m@exemple.fr',s:"Ma brosse ne s'allume plus",b:"Bonjour,\nJ'ai acheté une brosse soufflante en mars (commande n° 45120) et depuis hier elle ne s'allume plus du tout. Elle est encore sous garantie je pense. Que dois-je faire ?\nMerci d'avance\nCordialement,\nSophie M.\nEnvoyé de mon iPhone"},
+ {id:'m2',from:'Karim B.',addr:'karim.b@exemple.fr',s:"Où en est ma livraison ?",b:"Bonjour,\nJ'ai passé commande il y a 6 jours (n° 47302) et le suivi n'a pas bougé depuis 3 jours. Pouvez-vous me dire quand je vais recevoir mon colis ?\nBonne journée\nKarim\n\nLe 12 déc. à 10:02, Service client a écrit :\n> Merci pour votre commande !"},
+ {id:'m3',from:'Julie R.',addr:'julie.r@exemple.fr',s:"Je souhaite me rétracter",b:"Bonjour,\nJe souhaite exercer mon droit de rétractation pour la commande n° 47851 reçue avant-hier. Le produit ne me convient pas. Comment dois-je procéder pour le retour ?\nCordialement,\nJulie R."},
+ {id:'m4',from:'Thomas L.',addr:'thomas.l@exemple.fr',s:"Colis reçu abîmé",b:"Bonjour,\nJe viens de recevoir ma commande n° 47911 et le carton était écrasé, le flacon est cassé. Je suis très déçu. Je joins une photo. Je voudrais un remplacement rapidement.\nThomas L."},
+ {id:'m5',from:'Amina K.',addr:'amina.k@exemple.fr',s:"Changer mon adresse de livraison",b:"Bonjour,\nJe me suis trompée d'adresse sur la commande n° 48004 passée ce matin. Est-il encore possible de la modifier ?\nMerci beaucoup\nAmina"},
+ {id:'m6',from:'Lucas P.',addr:'lucas.p@exemple.fr',s:"Avez-vous des recharges compatibles ?",b:"Bonjour,\nJ'ai votre diffuseur et je cherche des recharges compatibles. En vendez-vous et à quel prix ?\nMerci\nLucas\n--\nLucas P. · 06 00 00 00 00"}
+];
+const CATS=[
+ {c:'Rétractation',p:'Haute',k:/rétract|retract|annuler ma commande/i,r:"Nous avons bien reçu votre demande de rétractation{o}. Vous recevrez sous 24 h une étiquette de retour prépayée. Le remboursement sera effectué dès réception du produit, au plus tard sous 14 jours."},
+ {c:'Réclamation',p:'Haute',k:/abîm|abim|cassé|casse|endommag|déçu|plainte|écrasé/i,r:"Nous sommes vraiment désolés que votre colis{o} soit arrivé endommagé. Nous vous envoyons un produit de remplacement dès aujourd'hui, sans frais, et vous n'avez rien à nous renvoyer."},
+ {c:'Remboursement',p:'Haute',k:/rembours/i,r:"Nous avons bien noté votre demande de remboursement{o}. Notre équipe vérifie la réception de votre retour et revient vers vous sous 48 h avec la confirmation du remboursement."},
+ {c:'Garantie / réparation',p:'Moyenne',k:/garantie|s'allume|panne|ne marche|ne fonctionne|répar/i,r:"Nous sommes désolés pour ce désagrément{o}. Votre produit est couvert par notre garantie de 2 ans : pouvez-vous nous confirmer le numéro de série inscrit sous l'appareil ? Nous vous proposerons ensuite un échange ou une réparation."},
+ {c:'Modification de commande',p:'Moyenne',k:/adresse|modifier|changer/i,r:"Merci de nous avoir prévenus{o}. Si la commande n'est pas encore expédiée, nous mettons à jour l'adresse : pouvez-vous nous indiquer la nouvelle adresse complète ?"},
+ {c:'Livraison',p:'Moyenne',k:/livraison|colis|suivi|reçu|recevoir|expédi/i,r:"Merci pour votre message{o}. Nous avons contacté le transporteur et revenons vers vous sous 24 h avec une date de livraison précise."},
+ {c:'Question produit',p:'Basse',k:/.*/,r:"Merci pour votre intérêt pour nos produits. Vous trouverez la liste des recharges et accessoires compatibles sur notre site, et nous restons disponibles pour vous conseiller."}
+];
+const STEPS=[['Lecture','E-mail récupéré'],['Nettoyage','Signature et historique retirés'],['Classement IA','Catégorie et priorité'],['Extraction','Données en JSON'],['Brouillon','Réponse préparée'],['Validation','Par un humain']];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slow=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,slow?ms:0));
+const KEY='demo-sav-v1';
+let T=[],cur=null,run=0;
+
+function clean(b){
+  let t=b.split(/\n\s*Le .{3,40} a écrit/)[0];
+  t=t.split(/\n(Cordialement|Bonne journée|Merci d'avance|Merci beaucoup|--|Envoyé de mon)/)[0];
+  const L=t.replace(/^Bonjour,?\s*/i,'').trim().split('\n');
+  while(L.length>1&&L[L.length-1].trim().split(/\s+/).length<=3)L.pop();
+  return L.join('\n').trim();
+}
+function classify(t){return CATS.find(c=>c.k.test(t))}
+function order(t){const m=t.match(/n°\s*(\d{4,})/i)||t.match(/commande\s+(\d{4,})/i);return m?m[1]:null}
+function first(n){return n.split(/[ .]/)[0]}
+
+function renderInbox(){
+  const done=new Set(T.map(t=>t.mid));
+  $('inbox').innerHTML=MAILS.map(m=>`<button class="mail${cur&&cur.id===m.id?' sel':''}${done.has(m.id)?' done':''}" data-id="${m.id}"><span class="from"><span>${esc(m.from)}</span>${done.has(m.id)?'<span class="tick">Traité</span>':''}</span><span class="subj">${esc(m.s)}</span></button>`).join('');
+}
+function renderSteps(n,hum){
+  $('steps').innerHTML=STEPS.map((s,i)=>`<div class="st${i===5?' hum':''}${i<n?' ok':''}${i===n&&!hum?' run':''}${i===5&&hum==='done'?' ok':''}"><b>${i+1}. ${s[0]}</b>${s[1]}</div>`).join('');
+}
+function renderSheet(){
+  $('rows').innerHTML=T.length?T.map(t=>`<tr><td>${esc(t.d)}</td><td>${esc(t.from)}</td><td>${esc(t.s)}</td><td>${esc(t.c)}</td><td><span class="pill ${t.p}">${t.p}</span></td><td>${esc(t.o||'—')}</td><td>${esc(t.st)}</td></tr>`).join(''):`<tr><td colspan="7" class="c">Aucun ticket pour l'instant : traitez un e-mail pour voir le tableau se remplir.</td></tr>`;
+  const n=T.length,ok=T.filter(t=>t.st==='Envoyé tel quel').length,ed=T.filter(t=>t.st==='Envoyé après modification').length,hi=T.filter(t=>t.p==='Haute').length;
+  $('kpis').innerHTML=[[n,'tickets traités'],[ok,'brouillons validés sans modification'],[ed,'brouillons corrigés par un humain'],[hi,'demandes prioritaires repérées']].map(k=>`<div class="k"><div class="n">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
+  try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}
+}
+
+async function process(m){
+  const me=++run;cur=m;renderInbox();
+  const w=$('work');w.innerHTML='';renderSteps(0);
+  const add=h=>{if(me!==run)return false;w.insertAdjacentHTML('beforeend',h);return true};
+  await wait(350);if(!add(`<div class="out"><h3>1. E-mail reçu · ${esc(m.from)} &lt;${esc(m.addr)}&gt;</h3><p><b>${esc(m.s)}</b>\n${esc(m.b)}</p></div>`))return;renderSteps(1);
+  const ct=clean(m.b);
+  await wait(600);if(!add(`<div class="out"><h3>2. Texte nettoyé pour l'IA</h3><p>${esc(ct)}</p></div>`))return;renderSteps(2);
+  const cat=classify(m.s+' '+ct),o=order(ct);
+  await wait(600);if(!add(`<div class="out"><h3>3. Classement</h3><p>Catégorie : <b>${cat.c}</b> · Priorité : <span class="pill ${cat.p}">${cat.p}</span></p></div>`))return;renderSteps(3);
+  const json={client:m.from,email:m.addr,objet:m.s,categorie:cat.c,priorite:cat.p,numero_commande:o,a_valider_par_humain:true};
+  await wait(600);if(!add(`<div class="out"><h3>4. Données extraites</h3><pre>${esc(JSON.stringify(json,null,2))}</pre></div>`))return;renderSteps(4);
+  const draft=`Bonjour ${first(m.from)},\n\n${cat.r.replace('{o}',o?` (commande n° ${o})`:'')}\n\nBien cordialement,\nLe service client`;
+  await wait(600);if(!add(`<div class="out"><h3>5. Brouillon de réponse · modifiable</h3><textarea id="draft" rows="10" aria-label="Brouillon de réponse">${esc(draft)}</textarea>
+    <div class="bar"><button class="act okb" id="ok">Valider et envoyer</button><button class="act ghost" id="no">Rejeter et traiter à la main</button></div></div>`))return;
+  renderSteps(5);
+  const fin=st=>{
+    T.unshift({mid:m.id,d:new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),from:m.from,s:m.s,c:cat.c,p:cat.p,o,st});
+    renderSteps(6,'done');renderSheet();renderInbox();
+    w.insertAdjacentHTML('beforeend',`<div class="out" style="background:var(--okbg)"><h3>6. ${esc(st)}</h3><p>Le ticket est ajouté au tableau de suivi ci-dessous. (Simulation : aucun e-mail n'est réellement envoyé.)</p></div>`);
+    $('ok').disabled=$('no').disabled=$('draft').disabled=true;
+  };
+  $('ok').addEventListener('click',()=>fin($('draft').value.trim()===draft.trim()?'Envoyé tel quel':'Envoyé après modification'));
+  $('no').addEventListener('click',()=>fin('À traiter manuellement'));
+}
+
+$('inbox').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)process(MAILS.find(m=>m.id===b.dataset.id))});
+let ownN=0;
+$('ownGo').addEventListener('click',()=>{
+  const s=$('ownSubj').value.trim()||'Sans objet',b=$('ownBody').value.trim();if(!b)return;
+  process({id:'own'+(++ownN),from:'Camille (test)',addr:'test@exemple.fr',s,b:'Bonjour,\n'+b});
+});
+$('reset').addEventListener('click',()=>{T=[];cur=null;run++;renderSheet();renderInbox();renderSteps(0);$('steps').querySelectorAll('.st').forEach(s=>s.classList.remove('run'));$('work').innerHTML='<p class="empty">Sélectionnez un e-mail à gauche pour lancer le traitement.</p>'});
+addEventListener('claude:export',e=>e.detail.setRows('#rows',T.map(t=>({Date:t.d,'Expéditeur':t.from,Objet:t.s,'Catégorie (IA)':t.c,'Priorité':t.p,Commande:t.o||'',Statut:t.st}))));
+
+function start(d){
+  if(d&&Array.isArray(d.T))T=d.T;
+  else{try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))T=r}catch(e){}}
+  renderInbox();renderSteps(-1);renderSheet();
+}
+window.claude?.hot?.snapshot?.(()=>({T}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
