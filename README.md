@@ -1,6 +1,6 @@
 # Un service client augmenté par l'IA : démonstrateur interactif
 
-**Démo en ligne : https://chaimaaatahiri1-123.github.io/demo-sav-ia/**
+**Démo en ligne : https://chaimaa-tahiri.github.io/demo-sav-ia/**
 
 Ce démonstrateur rejoue un scénario d'automatisation de service client (SAV) que j'ai conçu avec Make et Claude. Chaque e-mail client est lu, nettoyé, classé et transformé en ticket. Une réponse est préparée, puis **validée par un humain** avant tout envoi.
 
@@ -33,4 +33,4 @@ Une seule page HTML, CSS et JavaScript, sans dépendance ni serveur. Elle s'adap
 
 ---
 
-Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autres démos : [cadrage de cas d'usage IA](https://chaimaaatahiri1-123.github.io/demo-cadrage-ia/) · [Smart Compta](https://chaimaaatahiri1-123.github.io/demo-compta-ia/) · [chatbot de service client](https://chaimaaatahiri1-123.github.io/demo-chatbot-ia/) · [stratégie GEO](https://chaimaaatahiri1-123.github.io/demo-geo-ia/) · [Pipeline Pilot](https://chaimaaatahiri1-123.github.io/demo-pipeline-ia/) · [Prépa RDV & ROI](https://chaimaaatahiri1-123.github.io/demo-rdv-roi-ia/)
+Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autres démos : [cadrage de cas d'usage IA](https://chaimaa-tahiri.github.io/demo-cadrage-ia/) · [Smart Compta](https://chaimaa-tahiri.github.io/demo-compta-ia/) · [chatbot de service client](https://chaimaa-tahiri.github.io/demo-chatbot-ia/) · [stratégie GEO](https://chaimaa-tahiri.github.io/demo-geo-ia/) · [Pipeline Pilot](https://chaimaa-tahiri.github.io/demo-pipeline-ia/) · [Prépa RDV & ROI](https://chaimaa-tahiri.github.io/demo-rdv-roi-ia/)
